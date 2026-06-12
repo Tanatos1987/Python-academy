@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyAcademy — Интерактивен курс по Python</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --bg:#F2F5F9;
+  --surface:#FFFFFF;
+  --ink:#14213D;
+  --ink-soft:#4A5878;
+  --line:#DDE4EE;
+  --py-blue:#3E6FB0;
+  --py-blue-deep:#2B5288;
+  --py-yellow:#FFC53D;
+  --terminal:#0F172A;
+  --terminal-ink:#E2E8F0;
+  --green:#2E9E6B;
+  --red:#D14545;
+  --radius:14px;
+  --mono:'JetBrains Mono',Consolas,monospace;
+  --sans:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px}
+button{font-family:var(--sans);cursor:pointer}
+
+/* ---------- Header ---------- */
+header{
+  background:var(--surface);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:50;padding:14px 20px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.3px}
+.logo .mark{
+  width:34px;height:34px;border-radius:10px;background:var(--terminal);
+  color:var(--py-yellow);font-family:var(--mono);font-size:15px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.logo span b{color:var(--py-blue)}
+.snake-wrap{flex:1;min-width:180px;display:flex;align-items:center;gap:10px}
+.snake{display:flex;gap:4px;flex:1;max-width:420px}
+.snake .seg{
+  flex:1;height:12px;border-radius:6px;background:var(--line);
+  transition:background .4s, transform .3s;
+}
+.snake .seg.done{background:var(--green)}
+.snake .seg.done.head{border-radius:6px 10px 10px 6px}
+.snake-label{font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+
+/* ---------- Layout ---------- */
+.app{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:grid;grid-template-columns:280px 1fr;gap:24px}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+
+/* ---------- Nav ---------- */
+nav.lessons{align-self:start;position:sticky;top:84px}
+@media(max-width:860px){nav.lessons{position:static}}
+nav.lessons h2{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--ink-soft);margin:0 0 10px 4px}
+.lesson-btn{
+  width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;
+  display:flex;align-items:center;gap:11px;transition:border-color .2s, transform .15s;
+}
+.lesson-btn:hover{border-color:var(--py-blue);transform:translateX(2px)}
+.lesson-btn.active{border-color:var(--py-blue);box-shadow:0 0 0 2px rgba(62,111,176,.18)}
+.lesson-btn .num{
+  font-family:var(--mono);font-size:12px;font-weight:700;width:30px;height:30px;flex-shrink:0;
+  border-radius:9px;background:var(--bg);color:var(--py-blue);
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--line);
+}
+.lesson-btn.completed .num{background:var(--green);color:#fff;border-color:var(--green)}
+.lesson-btn .t{font-weight:600;font-size:14.5px;line-height:1.3}
+.lesson-btn .sub{font-size:12px;color:var(--ink-soft)}
+
+/* ---------- Content ---------- */
+main{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:20px}
+@media(max-width:560px){.card{padding:20px 16px}}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--py-blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+h1.title{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.15;margin-bottom:10px}
+.intro-lead{font-size:17px;color:var(--ink-soft);max-width:640px}
+.content h3{font-size:20px;font-weight:800;margin:26px 0 8px;letter-spacing:-.3px}
+.content h3:first-child{margin-top:0}
+.content p{margin:10px 0;color:var(--ink)}
+.content ul{margin:10px 0 10px 22px}
+.content li{margin:5px 0}
+.content code{
+  font-family:var(--mono);font-size:.88em;background:var(--bg);
+  border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--py-blue-deep);
+}
+.tip{
+  border-left:4px solid var(--py-yellow);background:#FFF8E6;
+  border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0;font-size:15px;
+}
+.tip b{color:#8a6d1d}
+
+/* ---------- Terminal code blocks (signature) ---------- */
+.term{background:var(--terminal);border-radius:12px;margin:16px 0;overflow:hidden;box-shadow:0 6px 18px rgba(20,33,61,.18)}
+.term .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#1B2942}
+.term .dot{width:10px;height:10px;border-radius:50%}
+.term .dot:nth-child(1){background:#FF5F57}.term .dot:nth-child(2){background:#FEBC2E}.term .dot:nth-child(3){background:#28C840}
+.term .fname{margin-left:auto;font-family:var(--mono);font-size:11px;color:#8FA3C7}
+.term pre{
+  padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;
+  color:var(--terminal-ink);line-height:1.7;tab-size:4;
+}
+.term .out{border-top:1px dashed #33415E;color:#9FE8C3}
+.cm{color:#7C8DB0}.kw{color:#7FB4FF}.st{color:#FFD479}.fn{color:#5EEAD4}.nm{color:#F0ABFC}
+
+/* ---------- Quiz ---------- */
+.quiz h3{display:flex;align-items:center;gap:10px}
+.q-block{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.q-block .q-text{font-weight:700;margin-bottom:12px}
+.q-text code{background:#fff}
+.opt{
+  display:block;width:100%;text-align:left;background:var(--surface);
+  border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;margin:7px 0;
+  font-size:15px;transition:border-color .15s;
+}
+.opt:hover{border-color:var(--py-blue)}
+.opt.sel{border-color:var(--py-blue);background:#EDF3FB}
+.opt.correct{border-color:var(--green);background:#E9F7F0}
+.opt.wrong{border-color:var(--red);background:#FBEDED}
+.opt .key{font-family:var(--mono);font-weight:700;color:var(--py-blue);margin-right:8px}
+.explain{font-size:14px;margin-top:10px;padding:10px 14px;border-radius:10px;display:none}
+.explain.show{display:block}
+.explain.good{background:#E9F7F0;color:#1d6b46}
+.explain.bad{background:#FBEDED;color:#94312f}
+.btn{
+  background:var(--py-blue);color:#fff;border:none;border-radius:10px;
+  padding:12px 22px;font-size:15px;font-weight:700;transition:background .2s, transform .15s;
+}
+.btn:hover{background:var(--py-blue-deep);transform:translateY(-1px)}
+.btn:disabled{background:var(--line);color:var(--ink-soft);cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--py-blue);border:1.5px solid var(--py-blue)}
+.btn.ghost:hover{background:#EDF3FB}
+.btn.yellow{background:var(--py-yellow);color:#3d2f05}
+.btn.yellow:hover{background:#f0b41f}
+.quiz-result{margin-top:14px;font-weight:700;font-size:16px}
+.quiz-result.pass{color:var(--green)}
+.quiz-result.fail{color:var(--red)}
+
+/* ---------- Playground ---------- */
+.playground textarea{
+  width:100%;min-height:170px;background:var(--terminal);color:var(--terminal-ink);
+  border:none;border-radius:0 0 0 0;padding:16px 18px;font-family:var(--mono);
+  font-size:13.5px;line-height:1.7;resize:vertical;outline:none;
+}
+.pg-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.pg-status{font-size:13px;color:var(--ink-soft);font-family:var(--mono)}
+.pg-out{
+  background:var(--terminal);border-radius:12px;margin-top:12px;padding:14px 18px;
+  font-family:var(--mono);font-size:13.5px;color:#9FE8C3;white-space:pre-wrap;
+  min-height:48px;max-height:300px;overflow:auto;
+}
+.pg-out .err{color:#FCA5A5}
+
+/* ---------- Footer nav ---------- */
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:20px}
+.home-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;text-align:left;transition:transform .15s, border-color .2s;
+}
+.home-card:hover{transform:translateY(-3px);border-color:var(--py-blue)}
+.home-card .num{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--py-blue)}
+.home-card h4{font-size:16px;font-weight:800;margin:6px 0 4px}
+.home-card p{font-size:13px;color:var(--ink-soft)}
+.home-card .badge{display:inline-block;margin-top:10px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--ink-soft)}
+.home-card.completed .badge{background:#E9F7F0;color:var(--green)}
+.reset-link{background:none;border:none;color:var(--ink-soft);font-size:13px;text-decoration:underline;margin-top:24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="mark">&gt;_</div><span>Py<b>Academy</b></span></div>
+  <div class="snake-wrap">
+    <div class="snake" id="snake" aria-label="Прогрес"></div>
+    <div class="snake-label" id="snakeLabel">0 / 10 урока</div>
+  </div>
+</header>
+
+<div class="app">
+  <nav class="lessons" aria-label="Уроци">
+    <h2>Учебна програма</h2>
+    <div id="navList"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* =========================================================
+   ДАННИ ЗА УРОЦИТЕ
+========================================================= */
+function term(code, out, fname){
+  var o = out ? '<pre class="out">' + out + '</pre>' : '';
+  return '<div class="term"><div class="bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span class="fname">' + (fname||'main.py') + '</span></div><pre>' + code + '</pre>' + o + '</div>';
+}
+
+var LESSONS = [
+{
+id:'intro', title:'Какво е Python?', sub:'Първа програма',
+content:
+'<h3>Защо точно Python?</h3>'+
+'<p>Python е един от най-популярните езици за програмиране в света. Използва се от Google, Netflix, NASA и Instagram. Причината е проста — кодът на Python се чете почти като английски текст, което го прави идеален пръв език.</p>'+
+'<ul><li><b>Лесен за четене</b> — без излишни скоби и символи</li>'+
+'<li><b>Универсален</b> — уеб, изкуствен интелект, анализ на данни, автоматизация</li>'+
+'<li><b>Огромна общност</b> — за всеки проблем има готов отговор</li></ul>'+
+'<h3>Първата програма</h3>'+
+'<p>По традиция първата програма на всеки програмист отпечатва поздрав на екрана. В Python това е само един ред:</p>'+
+term('<span class="fn">print</span>(<span class="st">"Здравей, свят!"</span>)','Здравей, свят!')+
+'<p>Функцията <code>print()</code> показва на екрана това, което поставим в скобите. Текстът винаги се загражда в кавички.</p>'+
+'<h3>Коментари</h3>'+
+'<p>Коментарите са бележки за хората — Python ги пропуска. Започват със символа <code>#</code>:</p>'+
+term('<span class="cm"># Това е коментар — Python не го изпълнява</span>\n<span class="fn">print</span>(<span class="st">"Този ред се изпълнява"</span>)  <span class="cm"># коментар след код</span>','Този ред се изпълнява')+
+'<div class="tip"><b>Съвет:</b> Пишете коментари, които обясняват <i>защо</i> правите нещо, а не <i>какво</i> прави кодът — кодът сам показва какво прави.</div>',
+quiz:[
+{q:'Коя функция отпечатва текст на екрана?',o:['echo()','print()','show()','write()'],a:1,e:'print() е вградената функция за извеждане на екрана.'},
+{q:'С какъв символ започва коментар в Python?',o:['//','/*','#','--'],a:2,e:'Коментарите в Python започват с #. Символите // и /* са от други езици.'},
+{q:'Какво ще отпечата print("2 + 2")?',o:['4','2 + 2','Грешка','22'],a:1,e:'Текстът в кавички се отпечатва буквално, без да се изчислява.'}
+]},
+
+{
+id:'vars', title:'Променливи и типове', sub:'int, float, str, bool',
+content:
+'<h3>Какво е променлива?</h3>'+
+'<p>Променливата е <b>кутийка с име</b>, в която съхраняваме стойност. Създава се със знака <code>=</code> (оператор за присвояване):</p>'+
+term('name = <span class="st">"Мария"</span>\nage = <span class="nm">25</span>\n<span class="fn">print</span>(name)\n<span class="fn">print</span>(age)','Мария\n25')+
+'<h3>Основни типове данни</h3>'+
+'<ul>'+
+'<li><code>int</code> — цели числа: <code>5</code>, <code>-12</code>, <code>1000</code></li>'+
+'<li><code>float</code> — дробни числа: <code>3.14</code>, <code>-0.5</code></li>'+
+'<li><code>str</code> — текст (низ): <code>"здравей"</code></li>'+
+'<li><code>bool</code> — истина или лъжа: <code>True</code> / <code>False</code></li>'+
+'</ul>'+
+'<p>Функцията <code>type()</code> показва типа на стойност:</p>'+
+term('<span class="fn">print</span>(<span class="fn">type</span>(<span class="nm">42</span>))\n<span class="fn">print</span>(<span class="fn">type</span>(<span class="nm">3.14</span>))\n<span class="fn">print</span>(<span class="fn">type</span>(<span class="st">"текст"</span>))\n<span class="fn">print</span>(<span class="fn">type</span>(<span class="kw">True</span>))',"&lt;class 'int'&gt;\n&lt;class 'float'&gt;\n&lt;class 'str'&gt;\n&lt;class 'bool'&gt;")+
+'<h3>Преобразуване между типове</h3>'+
+term('age = <span class="st">"25"</span>          <span class="cm"># това е текст!</span>\nage = <span class="fn">int</span>(age)      <span class="cm"># вече е число</span>\n<span class="fn">print</span>(age + <span class="nm">5</span>)','30')+
+'<div class="tip"><b>Правила за имена:</b> само букви, цифри и долна черта; не започват с цифра; <code>user_name</code> е добър стил (snake_case).</div>',
+quiz:[
+{q:'Какъв е типът на стойността 3.14?',o:['int','float','str','bool'],a:1,e:'Числата с десетична точка са от тип float.'},
+{q:'Кое име на променлива е НЕвалидно?',o:['user_name','_total','2players','score1'],a:2,e:'Имената не могат да започват с цифра.'},
+{q:'Какво ще отпечата print(int("7") + 3)?',o:['73','10','"73"','Грешка'],a:1,e:'int("7") преобразува текста в числото 7, а 7 + 3 = 10.'},
+{q:'Каква е стойността на type(True)?',o:['int','str','bool','true'],a:2,e:'True и False са от тип bool (булев тип).'}
+]},
+
+{
+id:'strings', title:'Работа с низове', sub:'Текст, f-strings, методи',
+content:
+'<h3>Създаване и слепване</h3>'+
+'<p>Низ (string) е поредица от символи в кавички — единични или двойни. Операторът <code>+</code> слепва низове, а <code>*</code> ги повтаря:</p>'+
+term('first = <span class="st">"Иван"</span>\nlast = <span class="st">"Петров"</span>\n<span class="fn">print</span>(first + <span class="st">" "</span> + last)\n<span class="fn">print</span>(<span class="st">"ха"</span> * <span class="nm">3</span>)','Иван Петров\nхахаха')+
+'<h3>f-strings — модерният начин</h3>'+
+'<p>Поставете <code>f</code> пред кавичките и вмъквайте променливи директно с къдрави скоби:</p>'+
+term('name = <span class="st">"Елена"</span>\nage = <span class="nm">28</span>\n<span class="fn">print</span>(<span class="st">f"Казвам се {name} и съм на {age} години."</span>)','Казвам се Елена и съм на 28 години.')+
+'<h3>Полезни методи</h3>'+
+term('text = <span class="st">"  Python е страхотен  "</span>\n<span class="fn">print</span>(<span class="fn">len</span>(text))           <span class="cm"># дължина</span>\n<span class="fn">print</span>(text.strip())        <span class="cm"># маха празните места</span>\n<span class="fn">print</span>(text.upper())        <span class="cm"># ГЛАВНИ БУКВИ</span>\n<span class="fn">print</span>(text.replace(<span class="st">"страхотен"</span>, <span class="st">"лесен"</span>))','22\nPython е страхотен\n  PYTHON Е СТРАХОТЕН  \n  Python е лесен  ')+
+'<h3>Индексиране</h3>'+
+'<p>Всеки символ има номер (индекс), започващ от <b>0</b>. Отрицателните индекси броят отзад напред:</p>'+
+term('word = <span class="st">"Python"</span>\n<span class="fn">print</span>(word[<span class="nm">0</span>])    <span class="cm"># първи символ</span>\n<span class="fn">print</span>(word[<span class="nm">-1</span>])   <span class="cm"># последен символ</span>\n<span class="fn">print</span>(word[<span class="nm">0</span>:<span class="nm">3</span>])  <span class="cm"># срез: от 0 до 3 (без 3)</span>','P\nn\nPyt')+
+'<div class="tip"><b>Запомнете:</b> индексирането започва от 0, не от 1! Първата буква на "Python" е word[0].</div>',
+quiz:[
+{q:'Какво ще отпечата print("Py" + "thon")?',o:['Py thon','Python','PyThon','Грешка'],a:1,e:'Операторът + слепва низовете директно, без интервал.'},
+{q:'Какъв е резултатът от "abc"[1]?',o:['a','b','c','Грешка'],a:1,e:'Индексирането започва от 0, така че [1] е вторият символ — b.'},
+{q:'Какво прави len("здравей")?',o:['Връща 7','Връща "здравей"','Прави главни букви','Връща 6'],a:0,e:'len() връща броя на символите — думата "здравей" има 7 букви.'},
+{q:'Как се вмъква променлива name в низ с f-string?',o:['f"Здравей, name"','f"Здравей, {name}"','"Здравей, {name}"','f"Здравей, (name)"'],a:1,e:'Нужни са и буквата f пред кавичките, и къдрави скоби около променливата.'}
+]},
+
+{
+id:'numbers', title:'Числа и оператори', sub:'Аритметика и сравнения',
+content:
+'<h3>Аритметични оператори</h3>'+
+term('<span class="fn">print</span>(<span class="nm">7</span> + <span class="nm">3</span>)    <span class="cm"># събиране</span>\n<span class="fn">print</span>(<span class="nm">7</span> - <span class="nm">3</span>)    <span class="cm"># изваждане</span>\n<span class="fn">print</span>(<span class="nm">7</span> * <span class="nm">3</span>)    <span class="cm"># умножение</span>\n<span class="fn">print</span>(<span class="nm">7</span> / <span class="nm">3</span>)    <span class="cm"># деление (винаги float)</span>\n<span class="fn">print</span>(<span class="nm">7</span> // <span class="nm">3</span>)   <span class="cm"># целочислено деление</span>\n<span class="fn">print</span>(<span class="nm">7</span> % <span class="nm">3</span>)    <span class="cm"># остатък от делението</span>\n<span class="fn">print</span>(<span class="nm">2</span> ** <span class="nm">10</span>)  <span class="cm"># степенуване</span>','10\n4\n21\n2.3333333333333335\n2\n1\n1024')+
+'<div class="tip"><b>Хитър трик:</b> операторът <code>%</code> (остатък) е чудесен за проверка на четност — ако <code>n % 2 == 0</code>, числото е четно.</div>'+
+'<h3>Съкратени оператори</h3>'+
+term('score = <span class="nm">10</span>\nscore += <span class="nm">5</span>   <span class="cm"># същото като score = score + 5</span>\nscore -= <span class="nm">3</span>   <span class="cm"># score = score - 3</span>\nscore *= <span class="nm">2</span>   <span class="cm"># score = score * 2</span>\n<span class="fn">print</span>(score)','24')+
+'<h3>Оператори за сравнение</h3>'+
+'<p>Връщат <code>True</code> или <code>False</code> и са в основата на условията:</p>'+
+term('<span class="fn">print</span>(<span class="nm">5</span> &gt; <span class="nm">3</span>)    <span class="cm"># по-голямо</span>\n<span class="fn">print</span>(<span class="nm">5</span> == <span class="nm">5</span>)   <span class="cm"># равно (две равенства!)</span>\n<span class="fn">print</span>(<span class="nm">5</span> != <span class="nm">4</span>)   <span class="cm"># различно</span>\n<span class="fn">print</span>(<span class="nm">5</span> &lt;= <span class="nm">4</span>)   <span class="cm"># по-малко или равно</span>','True\nTrue\nTrue\nFalse')+
+'<h3>Логически оператори</h3>'+
+term('age = <span class="nm">25</span>\n<span class="fn">print</span>(age &gt; <span class="nm">18</span> <span class="kw">and</span> age &lt; <span class="nm">65</span>)  <span class="cm"># и двете трябва да са True</span>\n<span class="fn">print</span>(age &lt; <span class="nm">18</span> <span class="kw">or</span> age &gt; <span class="nm">20</span>)   <span class="cm"># поне едно True</span>\n<span class="fn">print</span>(<span class="kw">not</span> (age == <span class="nm">25</span>))         <span class="cm"># обръща стойността</span>','True\nTrue\nFalse')
+,
+quiz:[
+{q:'Какво връща 10 % 3?',o:['3','1','3.33','0'],a:1,e:'% връща остатъка: 10 = 3·3 + 1, остатъкът е 1.'},
+{q:'Каква е разликата между = и ==?',o:['Няма разлика','= присвоява, == сравнява','== присвоява, = сравнява','И двете сравняват'],a:1,e:'Единичното = поставя стойност в променлива; двойното == проверява равенство.'},
+{q:'Какво връща 2 ** 3?',o:['6','8','9','23'],a:1,e:'** е степенуване: 2 на трета степен = 8.'},
+{q:'Какво връща True and False?',o:['True','False','Грешка','None'],a:1,e:'and връща True само ако ДВЕТЕ страни са True.'}
+]},
+
+{
+id:'conditions', title:'Условни конструкции', sub:'if, elif, else',
+content:
+'<h3>Вземане на решения</h3>'+
+'<p>С <code>if</code> програмата изпълнява код само когато условието е истина. Кодът вътре се отмества с <b>4 интервала</b> — това се нарича индентация и в Python тя е задължителна:</p>'+
+term('temperature = <span class="nm">28</span>\n\n<span class="kw">if</span> temperature &gt; <span class="nm">25</span>:\n    <span class="fn">print</span>(<span class="st">"Горещо е! Пий вода."</span>)','Горещо е! Пий вода.')+
+'<h3>if / else — два пътя</h3>'+
+term('age = <span class="nm">16</span>\n\n<span class="kw">if</span> age &gt;= <span class="nm">18</span>:\n    <span class="fn">print</span>(<span class="st">"Пълнолетен"</span>)\n<span class="kw">else</span>:\n    <span class="fn">print</span>(<span class="st">"Непълнолетен"</span>)','Непълнолетен')+
+'<h3>elif — повече възможности</h3>'+
+'<p>Когато има няколко случая, използваме <code>elif</code> (съкратено от "else if"). Python проверява условията отгоре надолу и спира при първото вярно:</p>'+
+term('grade = <span class="nm">5</span>\n\n<span class="kw">if</span> grade == <span class="nm">6</span>:\n    <span class="fn">print</span>(<span class="st">"Отличен!"</span>)\n<span class="kw">elif</span> grade &gt;= <span class="nm">5</span>:\n    <span class="fn">print</span>(<span class="st">"Много добър"</span>)\n<span class="kw">elif</span> grade &gt;= <span class="nm">3</span>:\n    <span class="fn">print</span>(<span class="st">"Среден"</span>)\n<span class="kw">else</span>:\n    <span class="fn">print</span>(<span class="st">"Слаб — има още работа"</span>)','Много добър')+
+'<h3>Вложени условия</h3>'+
+term('has_ticket = <span class="kw">True</span>\nage = <span class="nm">15</span>\n\n<span class="kw">if</span> has_ticket:\n    <span class="kw">if</span> age &gt;= <span class="nm">12</span>:\n        <span class="fn">print</span>(<span class="st">"Добре дошъл на филма!"</span>)\n    <span class="kw">else</span>:\n        <span class="fn">print</span>(<span class="st">"Филмът е 12+"</span>)\n<span class="kw">else</span>:\n    <span class="fn">print</span>(<span class="st">"Нужен е билет"</span>)','Добре дошъл на филма!')+
+'<div class="tip"><b>Внимание:</b> не забравяйте двоеточието <code>:</code> в края на реда с if/elif/else и отместването на кода вътре!</div>',
+quiz:[
+{q:'Какво е задължително след условието на if?',o:['Точка и запетая ;','Двоеточие :','Скоби { }','Нищо'],a:1,e:'Редът завършва с : , а кодът вътре се отмества с 4 интервала.'},
+{q:'Колко elif блока може да има след един if?',o:['Само един','Максимум два','Колкото е нужно','Нула — elif не съществува'],a:2,e:'elif може да се повтаря неограничено, а else е по избор накрая.'},
+{q:'Ако x = 10, какво ще отпечата: if x > 5: print("A") elif x > 8: print("B")?',o:['A','B','A и B','Нищо'],a:0,e:'Python спира при ПЪРВОТО вярно условие — x > 5 е истина, отпечатва A и пропуска elif.'},
+{q:'Какво представлява индентацията в Python?',o:['Украса на кода','Задължително отместване, което показва кой код е "вътре"','Вид коментар','Само препоръка'],a:1,e:'За разлика от други езици, в Python отместването определя структурата на програмата.'}
+]},
+
+{
+id:'loops', title:'Цикли', sub:'for, while, range',
+content:
+'<h3>Цикъл for — повтаряне определен брой пъти</h3>'+
+'<p>Функцията <code>range(n)</code> генерира числата от 0 до n-1, а <code>for</code> минава през всяко от тях:</p>'+
+term('<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">5</span>):\n    <span class="fn">print</span>(<span class="st">f"Стъпка {i}"</span>)','Стъпка 0\nСтъпка 1\nСтъпка 2\nСтъпка 3\nСтъпка 4')+
+'<p><code>range()</code> приема и начало, край и стъпка:</p>'+
+term('<span class="kw">for</span> n <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">2</span>, <span class="nm">11</span>, <span class="nm">2</span>):  <span class="cm"># от 2 до 10, през 2</span>\n    <span class="fn">print</span>(n, end=<span class="st">" "</span>)','2 4 6 8 10')+
+'<h3>for през низове и списъци</h3>'+
+term('<span class="kw">for</span> letter <span class="kw">in</span> <span class="st">"Python"</span>:\n    <span class="fn">print</span>(letter, end=<span class="st">"-"</span>)','P-y-t-h-o-n-')+
+'<h3>Цикъл while — докато условието е вярно</h3>'+
+term('count = <span class="nm">3</span>\n<span class="kw">while</span> count &gt; <span class="nm">0</span>:\n    <span class="fn">print</span>(count)\n    count -= <span class="nm">1</span>   <span class="cm"># без този ред — безкраен цикъл!</span>\n<span class="fn">print</span>(<span class="st">"Старт!"</span>)','3\n2\n1\nСтарт!')+
+'<h3>break и continue</h3>'+
+'<ul><li><code>break</code> — спира цикъла веднага</li><li><code>continue</code> — прескача към следващата итерация</li></ul>'+
+term('<span class="kw">for</span> n <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">10</span>):\n    <span class="kw">if</span> n == <span class="nm">5</span>:\n        <span class="kw">break</span>        <span class="cm"># спираме на 5</span>\n    <span class="kw">if</span> n % <span class="nm">2</span> == <span class="nm">0</span>:\n        <span class="kw">continue</span>     <span class="cm"># пропускаме четните</span>\n    <span class="fn">print</span>(n)','1\n3')+
+'<div class="tip"><b>Кога кое:</b> for — когато знаете броя повторения или обхождате колекция; while — когато повтаряте, докато нещо се промени.</div>',
+quiz:[
+{q:'Какво отпечатва for i in range(3): print(i)?',o:['1 2 3','0 1 2','0 1 2 3','3 пъти "i"'],a:1,e:'range(3) генерира 0, 1, 2 — започва от 0 и спира ПРЕДИ 3.'},
+{q:'Какво прави break?',o:['Пауза за 1 секунда','Спира цикъла веднага','Пропуска една итерация','Рестартира цикъла'],a:1,e:'break излиза от цикъла напълно; continue само прескача текущата стъпка.'},
+{q:'Кога възниква безкраен while цикъл?',o:['Когато условието никога не става False','Когато използваме break','Когато цикълът е празен','Никога'],a:0,e:'Ако нищо вътре не променя условието към False, цикълът не спира никога.'},
+{q:'Какво генерира range(1, 6)?',o:['1,2,3,4,5,6','0,1,2,3,4,5','1,2,3,4,5','2,3,4,5,6'],a:2,e:'Започва от 1 (включително) и спира преди 6.'}
+]},
+
+{
+id:'lists', title:'Списъци', sub:'Колекции от стойности',
+content:
+'<h3>Какво е списък?</h3>'+
+'<p>Списъкът (list) съхранява много стойности в една променлива, в квадратни скоби, разделени със запетаи:</p>'+
+term('fruits = [<span class="st">"ябълка"</span>, <span class="st">"банан"</span>, <span class="st">"череша"</span>]\n<span class="fn">print</span>(fruits[<span class="nm">0</span>])      <span class="cm"># първи елемент</span>\n<span class="fn">print</span>(fruits[<span class="nm">-1</span>])     <span class="cm"># последен</span>\n<span class="fn">print</span>(<span class="fn">len</span>(fruits))    <span class="cm"># брой елементи</span>','ябълка\nчереша\n3')+
+'<h3>Промяна на списък</h3>'+
+term('todo = [<span class="st">"закуска"</span>, <span class="st">"работа"</span>]\ntodo.append(<span class="st">"спорт"</span>)        <span class="cm"># добавя в края</span>\ntodo.insert(<span class="nm">1</span>, <span class="st">"кафе"</span>)      <span class="cm"># вмъква на позиция 1</span>\ntodo.remove(<span class="st">"работа"</span>)       <span class="cm"># маха по стойност</span>\ntodo[<span class="nm">0</span>] = <span class="st">"обяд"</span>            <span class="cm"># заменя елемент</span>\n<span class="fn">print</span>(todo)',"['обяд', 'кафе', 'спорт']")+
+'<h3>Обхождане и проверки</h3>'+
+term('grades = [<span class="nm">5</span>, <span class="nm">6</span>, <span class="nm">4</span>, <span class="nm">6</span>, <span class="nm">5</span>]\ntotal = <span class="nm">0</span>\n<span class="kw">for</span> g <span class="kw">in</span> grades:\n    total += g\n<span class="fn">print</span>(<span class="st">f"Среден успех: {total / len(grades)}"</span>)\n<span class="fn">print</span>(<span class="nm">6</span> <span class="kw">in</span> grades)   <span class="cm"># има ли шестица?</span>','Среден успех: 5.2\nTrue')+
+'<h3>Полезни функции и срезове</h3>'+
+term('nums = [<span class="nm">3</span>, <span class="nm">1</span>, <span class="nm">4</span>, <span class="nm">1</span>, <span class="nm">5</span>, <span class="nm">9</span>]\n<span class="fn">print</span>(<span class="fn">max</span>(nums), <span class="fn">min</span>(nums), <span class="fn">sum</span>(nums))\n<span class="fn">print</span>(<span class="fn">sorted</span>(nums))\n<span class="fn">print</span>(nums[<span class="nm">1</span>:<span class="nm">4</span>])     <span class="cm"># срез от индекс 1 до 3</span>','9 1 23\n[1, 1, 3, 4, 5, 9]\n[1, 4, 1]')+
+'<div class="tip"><b>Бонус:</b> списъците могат да съдържат различни типове едновременно, дори други списъци: <code>data = ["Иван", 25, True, [1, 2]]</code></div>',
+quiz:[
+{q:'Как се добавя елемент в края на списък?',o:['list.add(x)','list.append(x)','list.push(x)','list + x'],a:1,e:'append() добавя един елемент в края на списъка.'},
+{q:'Какво връща len([10, 20, 30])?',o:['30','60','3','2'],a:2,e:'len() връща броя на елементите — те са 3.'},
+{q:'Какво е nums[1:3] за nums = [5, 6, 7, 8]?',o:['[5, 6, 7]','[6, 7]','[6, 7, 8]','[5, 6]'],a:1,e:'Срезът взима от индекс 1 (включително) до 3 (без него): елементите 6 и 7.'},
+{q:'Какво проверява изразът "x" in my_list?',o:['Дали списъкът е празен','Дали "x" се среща в списъка','Дължината на списъка','Първия елемент'],a:1,e:'Операторът in връща True, ако стойността присъства в колекцията.'}
+]},
+
+{
+id:'dicts', title:'Речници и кортежи', sub:'dict, tuple, set',
+content:
+'<h3>Речник (dict) — двойки ключ → стойност</h3>'+
+'<p>Докато списъкът намира елементи по номер, речникът ги намира по <b>ключ</b> — като истински речник, в който търсите по дума:</p>'+
+term('person = {\n    <span class="st">"name"</span>: <span class="st">"Георги"</span>,\n    <span class="st">"age"</span>: <span class="nm">30</span>,\n    <span class="st">"city"</span>: <span class="st">"Пловдив"</span>\n}\n<span class="fn">print</span>(person[<span class="st">"name"</span>])\n<span class="fn">print</span>(person.get(<span class="st">"email"</span>, <span class="st">"няма имейл"</span>))','Георги\nняма имейл')+
+'<div class="tip"><b>Защо .get()?</b> <code>person["email"]</code> би хвърлило грешка, ако ключът липсва. <code>.get()</code> връща резервна стойност вместо грешка.</div>'+
+'<h3>Промяна и обхождане</h3>'+
+term('person[<span class="st">"age"</span>] = <span class="nm">31</span>          <span class="cm"># промяна</span>\nperson[<span class="st">"job"</span>] = <span class="st">"инженер"</span>   <span class="cm"># нов ключ</span>\n<span class="kw">del</span> person[<span class="st">"city"</span>]          <span class="cm"># изтриване</span>\n\n<span class="kw">for</span> key, value <span class="kw">in</span> person.items():\n    <span class="fn">print</span>(<span class="st">f"{key}: {value}"</span>)','name: Георги\nage: 31\njob: инженер')+
+'<h3>Кортеж (tuple) — непроменим списък</h3>'+
+'<p>Кортежът е като списък, но в кръгли скоби и <b>не може да се променя</b> след създаване. Подходящ за данни, които трябва да останат постоянни:</p>'+
+term('point = (<span class="nm">3</span>, <span class="nm">7</span>)\nx, y = point          <span class="cm"># разопаковане</span>\n<span class="fn">print</span>(<span class="st">f"x={x}, y={y}"</span>)','x=3, y=7')+
+'<h3>Множество (set) — само уникални стойности</h3>'+
+term('votes = [<span class="st">"да"</span>, <span class="st">"не"</span>, <span class="st">"да"</span>, <span class="st">"да"</span>, <span class="st">"не"</span>]\nunique = <span class="fn">set</span>(votes)\n<span class="fn">print</span>(unique)',"{'да', 'не'}"),
+quiz:[
+{q:'Как се достъпва стойност в речник?',o:['По индекс: d[0]','По ключ: d["name"]','С d.value()','С d->name'],a:1,e:'Речниците работят с ключове, не с числови индекси.'},
+{q:'Какво е предимството на .get() пред [ ]?',o:['По-бърз е','Не хвърля грешка при липсващ ключ','Променя речника','Сортира ключовете'],a:1,e:'.get() връща None или зададена резервна стойност, ако ключът липсва.'},
+{q:'Какво НЕ може да се прави с кортеж (tuple)?',o:['Да се чете елемент','Да се обхожда с for','Да се променя елемент','Да се разопакова'],a:2,e:'Кортежите са непроменими (immutable) — елементите им не могат да се сменят.'},
+{q:'Какво ще съдържа set([1, 2, 2, 3, 3, 3])?',o:['{1, 2, 2, 3, 3, 3}','{1, 2, 3}','[1, 2, 3]','{3}'],a:1,e:'Множеството автоматично премахва повторенията.'}
+]},
+
+{
+id:'functions', title:'Функции', sub:'def, параметри, return',
+content:
+'<h3>Защо функции?</h3>'+
+'<p>Функцията е <b>именуван блок код</b>, който можете да извиквате многократно. Така не повтаряте код и програмата става подредена. Дефинира се с <code>def</code>:</p>'+
+term('<span class="kw">def</span> <span class="fn">greet</span>():\n    <span class="fn">print</span>(<span class="st">"Здравей!"</span>)\n\ngreet()\ngreet()','Здравей!\nЗдравей!')+
+'<h3>Параметри — подаване на данни</h3>'+
+term('<span class="kw">def</span> <span class="fn">greet</span>(name, greeting=<span class="st">"Здравей"</span>):\n    <span class="fn">print</span>(<span class="st">f"{greeting}, {name}!"</span>)\n\ngreet(<span class="st">"Мария"</span>)\ngreet(<span class="st">"Иван"</span>, <span class="st">"Добро утро"</span>)','Здравей, Мария!\nДобро утро, Иван!')+
+'<p><code>greeting="Здравей"</code> е <b>параметър със стойност по подразбиране</b> — може да се пропусне при извикване.</p>'+
+'<h3>return — връщане на резултат</h3>'+
+'<p><code>print()</code> само показва; <code>return</code> връща стойност, която можете да запазите и използвате:</p>'+
+term('<span class="kw">def</span> <span class="fn">area</span>(width, height):\n    <span class="kw">return</span> width * height\n\nroom = area(<span class="nm">4</span>, <span class="nm">5</span>)\n<span class="fn">print</span>(<span class="st">f"Стаята е {room} кв.м"</span>)\n<span class="fn">print</span>(<span class="st">f"Двойна стая: {area(4, 5) * 2} кв.м"</span>)','Стаята е 20 кв.м\nДвойна стая: 40 кв.м')+
+'<h3>Пример от реалния живот</h3>'+
+term('<span class="kw">def</span> <span class="fn">is_even</span>(n):\n    <span class="kw">return</span> n % <span class="nm">2</span> == <span class="nm">0</span>\n\n<span class="kw">def</span> <span class="fn">describe</span>(n):\n    <span class="kw">if</span> is_even(n):\n        <span class="kw">return</span> <span class="st">f"{n} е четно"</span>\n    <span class="kw">return</span> <span class="st">f"{n} е нечетно"</span>\n\n<span class="kw">for</span> num <span class="kw">in</span> [<span class="nm">3</span>, <span class="nm">8</span>, <span class="nm">11</span>]:\n    <span class="fn">print</span>(describe(num))','3 е нечетно\n8 е четно\n11 е нечетно')+
+'<div class="tip"><b>Добра практика:</b> една функция = една задача. Името ѝ трябва да казва какво прави: <code>calculate_total()</code>, <code>is_valid()</code>, <code>send_email()</code>.</div>',
+quiz:[
+{q:'С коя дума се дефинира функция?',o:['function','def','func','define'],a:1,e:'def name(): е синтаксисът за дефиниране на функция.'},
+{q:'Каква е разликата между print и return?',o:['Няма разлика','print показва на екрана, return връща стойност на извикващия код','return показва на екрана','print връща стойност'],a:1,e:'return предава резултата обратно, за да може да се запази в променлива или използва нататък.'},
+{q:'Какво е x след: def f(a, b=10): return a + b; x = f(5)?',o:['5','10','15','Грешка'],a:2,e:'b има стойност по подразбиране 10, така че f(5) = 5 + 10 = 15.'},
+{q:'Какво връща функция без return?',o:['0','Празен низ','None','Грешка'],a:2,e:'Ако няма return, функцията автоматично връща None.'}
+]},
+
+{
+id:'errors', title:'Грешки и добри практики', sub:'try/except, четим код',
+content:
+'<h3>Видове грешки</h3>'+
+'<ul>'+
+'<li><b>SyntaxError</b> — невалиден код (липсващо двоеточие, кавичка...)</li>'+
+'<li><b>NameError</b> — използване на несъществуваща променлива</li>'+
+'<li><b>TypeError</b> — несъвместими типове, напр. <code>"5" + 5</code></li>'+
+'<li><b>ValueError</b> — правилен тип, грешна стойност: <code>int("abc")</code></li>'+
+'<li><b>ZeroDivisionError</b> — деление на нула</li>'+
+'<li><b>IndexError</b> — индекс извън списъка</li>'+
+'</ul>'+
+'<h3>try / except — улавяне на грешки</h3>'+
+'<p>Вместо програмата да "гръмне", можем да уловим грешката и да реагираме елегантно:</p>'+
+term('text = <span class="st">"abc"</span>\n<span class="kw">try</span>:\n    number = <span class="fn">int</span>(text)\n    <span class="fn">print</span>(<span class="nm">100</span> / number)\n<span class="kw">except</span> ValueError:\n    <span class="fn">print</span>(<span class="st">"Това не е число!"</span>)\n<span class="kw">except</span> ZeroDivisionError:\n    <span class="fn">print</span>(<span class="st">"Не може да се дели на нула!"</span>)','Това не е число!')+
+'<h3>finally — винаги се изпълнява</h3>'+
+term('<span class="kw">try</span>:\n    result = <span class="nm">10</span> / <span class="nm">2</span>\n    <span class="fn">print</span>(result)\n<span class="kw">except</span> ZeroDivisionError:\n    <span class="fn">print</span>(<span class="st">"Грешка!"</span>)\n<span class="kw">finally</span>:\n    <span class="fn">print</span>(<span class="st">"Това се изпълнява винаги"</span>)','5.0\nТова се изпълнява винаги')+
+'<h3>Добри практики за начинаещи</h3>'+
+'<ul>'+
+'<li>Имена с малки букви и долни черти: <code>total_price</code>, не <code>TotalPrice</code></li>'+
+'<li>Описателни имена: <code>user_age</code> вместо <code>x</code></li>'+
+'<li>Кратки функции, които правят едно нещо</li>'+
+'<li>Коментирайте <i>защо</i>, не <i>какво</i></li>'+
+'<li>Тествайте кода често, на малки стъпки</li>'+
+'</ul>'+
+'<div class="tip"><b>Златно правило:</b> грешките не са провал — те са най-бързият начин да научите как работи езикът. Четете съобщението от долу нагоре: последният ред казва типа грешка.</div>',
+quiz:[
+{q:'Каква грешка хвърля int("здравей")?',o:['SyntaxError','TypeError','ValueError','NameError'],a:2,e:'Типът (str) е правилен за int(), но стойността не може да се преобразува — ValueError.'},
+{q:'За какво служи try/except?',o:['За ускоряване на кода','За улавяне на грешки, без програмата да спре','За дефиниране на функции','За коментари'],a:1,e:'Кодът в try се опитва да се изпълни; ако възникне грешка, управлението минава в except.'},
+{q:'Какво причинява 10 / 0?',o:['Връща 0','Връща безкрайност','ZeroDivisionError','TypeError'],a:2,e:'Делението на нула винаги хвърля ZeroDivisionError.'},
+{q:'Кога се изпълнява блокът finally?',o:['Само при грешка','Само без грешка','Винаги','Никога'],a:2,e:'finally се изпълнява винаги — идеален за затваряне на файлове и почистване.'}
+]},
+
+{
+id:'final', title:'Финален изпит', sub:'Провери знанията си',
+content:
+'<h3>Време е за проверка! 🎓</h3>'+
+'<p>Този финален тест обхваща всичко от курса — типове, условия, цикли, списъци, речници и функции. Опитайте се да отговорите <b>без да поглеждате назад</b>. Нужни са 70% за успешно завършване.</p>'+
+'<p>Преди това — едно последно предизвикателство за пясъчника по-долу: напишете функция <code>fizzbuzz(n)</code>, която за числата от 1 до n печата "Fizz" при кратни на 3, "Buzz" при кратни на 5 и "FizzBuzz" при кратни и на двете. Това е класическа задача от интервюта за работа!</p>'+
+term('<span class="kw">def</span> <span class="fn">fizzbuzz</span>(n):\n    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, n + <span class="nm">1</span>):\n        <span class="kw">if</span> i % <span class="nm">15</span> == <span class="nm">0</span>:\n            <span class="fn">print</span>(<span class="st">"FizzBuzz"</span>)\n        <span class="kw">elif</span> i % <span class="nm">3</span> == <span class="nm">0</span>:\n            <span class="fn">print</span>(<span class="st">"Fizz"</span>)\n        <span class="kw">elif</span> i % <span class="nm">5</span> == <span class="nm">0</span>:\n            <span class="fn">print</span>(<span class="st">"Buzz"</span>)\n        <span class="kw">else</span>:\n            <span class="fn">print</span>(i)\n\nfizzbuzz(<span class="nm">15</span>)','1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz','fizzbuzz.py'),
+quiz:[
+{q:'Какъв е типът на резултата от 10 / 5?',o:['int','float','str','bool'],a:1,e:'Операторът / винаги връща float — резултатът е 2.0.'},
+{q:'Какво отпечатва: x = [1, 2, 3]; x.append(4); print(len(x))?',o:['3','4','[1,2,3,4]','Грешка'],a:1,e:'След append списъкът има 4 елемента.'},
+{q:'Какво отпечатва: for i in range(2, 8, 3): print(i)?',o:['2 5','2 5 8','2 3 4 5 6 7','3 6'],a:0,e:'Започва от 2 със стъпка 3: 2, 5; следващото (8) е извън границата.'},
+{q:'Какво връща d.get("x", 0), ако ключът "x" липсва в d?',o:['None','Грешка','0','"x"'],a:2,e:'Вторият аргумент на .get() е резервната стойност при липсващ ключ.'},
+{q:'Какво е y след: def f(n): return n * 2; y = f(3) + f(4)?',o:['7','14','24','Грешка'],a:1,e:'f(3)=6, f(4)=8, общо 14.'},
+{q:'Кой код проверява дали num е четно?',o:['num % 2 == 0','num / 2 == 0','num == 2','num // 2'],a:0,e:'Четното число има остатък 0 при деление на 2.'},
+{q:'Какво отпечатва "Python"[2:4]?',o:['yt','th','tho','Py'],a:1,e:'Индекси 2 и 3 са буквите t и h.'},
+{q:'Кое е вярно за кортежите (tuple)?',o:['Могат да се променят','Непроменими са','Нямат индекси','Съхраняват само числа'],a:1,e:'Кортежите са immutable — създават се веднъж и не се променят.'},
+{q:'Какво улавя except ValueError?',o:['Всички грешки','Само синтактични грешки','Само грешки от тип ValueError','Безкрайни цикли'],a:2,e:'except с конкретен тип улавя само този вид грешка.'},
+{q:'Какво отпечатва: if 5 > 3 and not False: print("Да") else: print("Не")?',o:['Да','Не','Нищо','Грешка'],a:0,e:'5 > 3 е True, not False е True; True and True = True.'}
+]}
+];
+
+/* =========================================================
+   СЪСТОЯНИЕ И СЪХРАНЕНИЕ
+========================================================= */
+var state = { completed: {}, scores: {}, current: null };
+var memoryOnly = false;
+
+async function loadProgress(){
+  try{
+    if(!window.storage) throw new Error('no storage');
+    var r = await window.storage.get('pyacademy:progress');
+    if(r && r.value){ var d = JSON.parse(r.value); state.completed = d.completed||{}; state.scores = d.scores||{}; }
+  }catch(e){ memoryOnly = true; }
+}
+async function saveProgress(){
+  if(memoryOnly) return;
+  try{ await window.storage.set('pyacademy:progress', JSON.stringify({completed:state.completed, scores:state.scores})); }
+  catch(e){ memoryOnly = true; }
+}
+
+/* =========================================================
+   РЕНДИРАНЕ
+========================================================= */
+function completedCount(){ return LESSONS.filter(function(l){return state.completed[l.id];}).length; }
+
+function renderSnake(){
+  var s = document.getElementById('snake'); s.innerHTML = '';
+  var done = completedCount();
+  LESSONS.forEach(function(l, i){
+    var seg = document.createElement('div');
+    seg.className = 'seg' + (i < done ? ' done' : '') + (i === done-1 ? ' head' : '');
+    s.appendChild(seg);
+  });
+  document.getElementById('snakeLabel').textContent = done + ' / ' + LESSONS.length + ' урока';
+}
+
+function renderNav(){
+  var n = document.getElementById('navList'); n.innerHTML = '';
+  LESSONS.forEach(function(l, i){
+    var b = document.createElement('button');
+    b.className = 'lesson-btn' + (state.completed[l.id]?' completed':'') + (state.current===l.id?' active':'');
+    b.innerHTML = '<span class="num">' + (state.completed[l.id] ? '✓' : String(i+1).padStart(2,'0')) + '</span><span><div class="t">'+l.title+'</div><div class="sub">'+l.sub+'</div></span>';
+    b.onclick = function(){ openLesson(l.id); };
+    n.appendChild(b);
+  });
+}
+
+function renderHome(){
+  state.current = null;
+  var m = document.getElementById('main');
+  var cards = LESSONS.map(function(l,i){
+    var done = !!state.completed[l.id];
+    var score = state.scores[l.id];
+    var badge = done ? '✓ Завършен' + (score!=null ? ' · ' + score + '%' : '') : 'Започни';
+    return '<button class="home-card'+(done?' completed':'')+'" data-id="'+l.id+'"><span class="num">УРОК '+String(i+1).padStart(2,'0')+'</span><h4>'+l.title+'</h4><p>'+l.sub+'</p><span class="badge">'+badge+'</span></button>';
+  }).join('');
+  m.innerHTML =
+    '<div class="card"><div class="eyebrow">&gt;&gt;&gt; import знания</div>'+
+    '<h1 class="title">Научи Python от нулата — интерактивно</h1>'+
+    '<p class="intro-lead">10 урока с прости обяснения, реални примери и тест след всеки урок. Пиши и изпълнявай истински Python код направо тук, в пясъчника на всеки урок. Прогресът ти се запазва автоматично.</p>'+
+    '<div class="home-grid">'+cards+'</div>'+
+    '<button class="reset-link" id="resetBtn">Нулирай прогреса</button></div>';
+  m.querySelectorAll('.home-card').forEach(function(c){ c.onclick = function(){ openLesson(c.dataset.id); }; });
+  document.getElementById('resetBtn').onclick = async function(){
+    if(confirm('Сигурни ли сте? Целият прогрес ще бъде изтрит.')){
+      state.completed = {}; state.scores = {}; await saveProgress(); renderAll();
+    }
+  };
+  renderNav(); renderSnake();
+}
+
+function openLesson(id){
+  state.current = id;
+  var idx = LESSONS.findIndex(function(l){return l.id===id;});
+  var l = LESSONS[idx];
+  var m = document.getElementById('main');
+
+  var quizHtml = l.quiz.map(function(q, qi){
+    var opts = q.o.map(function(opt, oi){
+      return '<button class="opt" data-q="'+qi+'" data-o="'+oi+'"><span class="key">'+String.fromCharCode(65+oi)+'</span>'+opt+'</button>';
+    }).join('');
+    return '<div class="q-block"><div class="q-text">'+(qi+1)+'. '+q.q+'</div>'+opts+'<div class="explain" id="exp-'+qi+'"></div></div>';
+  }).join('');
+
+  m.innerHTML =
+    '<div class="card"><div class="eyebrow">Урок '+String(idx+1).padStart(2,'0')+' / '+LESSONS.length+'</div>'+
+    '<h1 class="title">'+l.title+'</h1><div class="content">'+l.content+'</div></div>'+
+
+    '<div class="card playground"><div class="eyebrow">&gt;&gt;&gt; Пясъчник</div>'+
+    '<h3 style="font-size:20px;font-weight:800;margin-bottom:6px">Опитай сам</h3>'+
+    '<p style="color:var(--ink-soft);font-size:14.5px;margin-bottom:12px">Напиши Python код и го изпълни направо тук — без инсталация.</p>'+
+    '<div class="term"><div class="bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span class="fname">sandbox.py</span></div>'+
+    '<textarea id="pgCode" spellcheck="false"># Пиши своя код тук\nname = "света"\nprint(f"Здравей, {name}!")</textarea></div>'+
+    '<div class="pg-actions"><button class="btn yellow" id="pgRun">▶ Изпълни</button><span class="pg-status" id="pgStatus"></span></div>'+
+    '<div class="pg-out" id="pgOut">Резултатът ще се появи тук…</div></div>'+
+
+    '<div class="card quiz"><div class="eyebrow">Тест</div>'+
+    '<h3 style="font-size:20px;font-weight:800">Провери се <span style="font-weight:600;font-size:14px;color:var(--ink-soft)">(нужни са 70% за завършване)</span></h3>'+
+    quizHtml+
+    '<button class="btn" id="checkQuiz">Провери отговорите</button>'+
+    '<div class="quiz-result" id="quizResult"></div></div>'+
+
+    '<div class="pager">'+
+    (idx>0 ? '<button class="btn ghost" id="prevBtn">← '+LESSONS[idx-1].title+'</button>' : '<button class="btn ghost" id="homeBtn">← Начало</button>')+
+    (idx<LESSONS.length-1 ? '<button class="btn ghost" id="nextBtn">'+LESSONS[idx+1].title+' →</button>' : '<button class="btn ghost" id="homeBtn2">Начало →</button>')+
+    '</div>';
+
+  // навигация
+  var prev = document.getElementById('prevBtn'); if(prev) prev.onclick = function(){ openLesson(LESSONS[idx-1].id); };
+  var next = document.getElementById('nextBtn'); if(next) next.onclick = function(){ openLesson(LESSONS[idx+1].id); };
+  var hb = document.getElementById('homeBtn'); if(hb) hb.onclick = renderHome;
+  var hb2 = document.getElementById('homeBtn2'); if(hb2) hb2.onclick = renderHome;
+
+  // тест
+  var answers = {};
+  m.querySelectorAll('.opt').forEach(function(btn){
+    btn.onclick = function(){
+      var qi = btn.dataset.q;
+      m.querySelectorAll('.opt[data-q="'+qi+'"]').forEach(function(b){ b.classList.remove('sel'); });
+      btn.classList.add('sel');
+      answers[qi] = parseInt(btn.dataset.o);
+    };
+  });
+  document.getElementById('checkQuiz').onclick = async function(){
+    var correct = 0;
+    l.quiz.forEach(function(q, qi){
+      var chosen = answers[qi];
+      var exp = document.getElementById('exp-'+qi);
+      m.querySelectorAll('.opt[data-q="'+qi+'"]').forEach(function(b){
+        b.classList.remove('correct','wrong');
+        var oi = parseInt(b.dataset.o);
+        if(oi === q.a) b.classList.add('correct');
+        else if(oi === chosen) b.classList.add('wrong');
+      });
+      var good = chosen === q.a;
+      if(good) correct++;
+      exp.className = 'explain show ' + (good ? 'good' : 'bad');
+      exp.textContent = (good ? '✓ Правилно! ' : '✗ ') + q.e;
+    });
+    var pct = Math.round(correct / l.quiz.length * 100);
+    var res = document.getElementById('quizResult');
+    if(pct >= 70){
+      res.className = 'quiz-result pass';
+      res.textContent = '🎉 Браво! Резултат: ' + pct + '% — урокът е завършен!';
+      state.completed[l.id] = true;
+      state.scores[l.id] = Math.max(pct, state.scores[l.id]||0);
+      await saveProgress();
+      renderNav(); renderSnake();
+      if(completedCount() === LESSONS.length){
+        res.textContent += ' 🏆 Завърши целия курс — гордей се с това!';
+      }
+    } else {
+      res.className = 'quiz-result fail';
+      res.textContent = 'Резултат: ' + pct + '%. Прегледай урока отново и опитай пак — почти успя!';
+      state.scores[l.id] = Math.max(pct, state.scores[l.id]||0);
+      await saveProgress();
+    }
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+  };
+
+  // пясъчник
+  setupPlayground();
+  renderNav(); renderSnake();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* =========================================================
+   PYTHON ПЯСЪЧНИК (Pyodide)
+========================================================= */
+var pyodideInstance = null, pyodideLoading = null;
+
+function loadPyodideOnce(){
+  if(pyodideInstance) return Promise.resolve(pyodideInstance);
+  if(pyodideLoading) return pyodideLoading;
+  pyodideLoading = new Promise(function(resolve, reject){
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pyodide/0.23.4/pyodide.js';
+    s.onload = function(){
+      loadPyodide({indexURL:'https://cdnjs.cloudflare.com/ajax/libs/pyodide/0.23.4/'})
+        .then(function(py){ pyodideInstance = py; resolve(py); })
+        .catch(reject);
+    };
+    s.onerror = function(){ reject(new Error('Неуспешно зареждане')); };
+    document.head.appendChild(s);
+  });
+  return pyodideLoading;
+}
+
+function setupPlayground(){
+  var btn = document.getElementById('pgRun');
+  var out = document.getElementById('pgOut');
+  var status = document.getElementById('pgStatus');
+  btn.onclick = async function(){
+    var code = document.getElementById('pgCode').value;
+    btn.disabled = true;
+    status.textContent = pyodideInstance ? 'изпълнява се…' : 'зареждане на Python (≈10 сек, само първия път)…';
+    try{
+      var py = await loadPyodideOnce();
+      var buffer = [];
+      py.setStdout({batched:function(t){ buffer.push(t); }});
+      py.setStderr({batched:function(t){ buffer.push(t); }});
+      try{
+        await py.runPythonAsync(code);
+        out.innerHTML = '';
+        out.textContent = buffer.length ? buffer.join('\n') : '(програмата приключи без изход)';
+      }catch(err){
+        var msg = String(err.message || err);
+        var lines = msg.trim().split('\n');
+        out.innerHTML = '<span class="err">' + escapeHtml(lines.slice(-3).join('\n')) + '</span>';
+      }
+      status.textContent = 'готово ✓';
+    }catch(e){
+      out.innerHTML = '<span class="err">Python средата не можа да се зареди (нужна е интернет връзка). Примерите в урока показват какво би отпечатал кодът.</span>';
+      status.textContent = '';
+    }
+    btn.disabled = false;
+  };
+}
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* =========================================================
+   СТАРТ
+========================================================= */
+function renderAll(){ renderNav(); renderSnake(); renderHome(); }
+(async function(){
+  await loadProgress();
+  renderAll();
+})();
+</script>
+</body>
+</html>
